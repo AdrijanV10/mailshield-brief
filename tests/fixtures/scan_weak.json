@@ -1,0 +1,28 @@
+[
+  {
+    "domain": "shop.example",
+    "status": "fail",
+    "scanned_at": "2026-12-01T09:00:00+00:00",
+    "records": {
+      "mx": ["mail.shop.example"],
+      "spf": "v=spf1 include:_spf.mailer.example ?all"
+    },
+    "findings": [
+      {
+        "check": "SPF",
+        "status": "warn",
+        "title": "SPF does not say what to do with unlisted senders",
+        "detail": "The SPF record is valid, but it gives receivers no instruction about servers that are not on the list.",
+        "remediation": "Once every legitimate sender is listed, end the record with \"~all\" or \"-all\"."
+      },
+      {
+        "check": "DMARC",
+        "status": "fail",
+        "title": "No DMARC record",
+        "detail": "The domain gives receivers no instruction for email that fails authentication, and gets no reports about it.",
+        "remediation": "Start with a monitoring policy (\"p=none\") and a report address, then tighten it once legitimate senders pass."
+      }
+    ],
+    "notes": []
+  }
+]

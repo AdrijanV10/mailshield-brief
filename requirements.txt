@@ -1,0 +1,2 @@
+# Runtime and test dependencies. pyproject.toml is the source of truth.
+-e .[dev]
