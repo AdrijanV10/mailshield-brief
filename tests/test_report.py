@@ -26,9 +26,9 @@ def row(ip="192.0.2.1", count=1, ok=True, auth=()):
 
 
 def test_brief_content(weak):
-    text = render_markdown(build_brief(weak, sender="Ann Lee", contact="ann@example.com"))
-    assert "# Email security brief: shop.example" in text
-    assert "01 Dec 2026 · Prepared by Ann Lee · ann@example.com" in text
+    text = render_markdown(build_brief(weak))
+    assert "# Domain Hygiene Brief: shop.example" in text
+    assert "Checked 01 Dec 2026" in text
     assert "| DMARC | Needs fixing | No DMARC record." in text
     assert "1. SPF: Once every legitimate sender" in text
     assert "DKIM, the third email authentication standard, was not checked" in text
@@ -50,8 +50,8 @@ def test_brief_for_healthy_domain_makes_no_warning(weak):
 
 
 def test_external_text_is_escaped(weak):
-    weak.records["spf"] = 'v=spf1 <script>alert("x")</script> [a](http://b) | c'
-    document = build_brief(weak, sender="<b>Me</b>")
+    weak.records["spf"] = 'v=spf1 <script>alert("x")</script> <b>x</b> [a](http://b) | c'
+    document = build_brief(weak)
     page = render_html(document)
     assert "<script" not in page and "<b>" not in page
     text = render_markdown(document)

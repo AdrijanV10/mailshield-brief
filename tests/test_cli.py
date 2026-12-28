@@ -34,7 +34,7 @@ def test_scan_file_to_json_then_brief(shop, tmp_path, capsys):
 
     assert cli.main(["brief", "--from-scan", str(saved)]) == 2  # which domain?
     assert cli.main(["brief", "shop.test", "--from-scan", str(saved)]) == 0
-    assert "Email security brief: shop.test" in capsys.readouterr().out
+    assert "Domain Hygiene Brief: shop.test" in capsys.readouterr().out
     assert cli.main(["brief", "typo.example", "--from-scan", str(saved)]) == 1
     captured = capsys.readouterr()
     assert captured.out == "" and "Check the spelling" in captured.err
@@ -48,30 +48,29 @@ def test_timeout_never_becomes_a_brief(shop, capsys):
     assert capsys.readouterr().out == ""
 
 
-def test_brief_html_uses_sender_from_environment(tmp_path, monkeypatch):
-    monkeypatch.setenv("MAILSHIELD_SENDER_NAME", "Ann Lee")
+def test_brief_html_file(tmp_path):
     out = tmp_path / "brief.html"
     assert cli.main(["brief", "--from-scan", WEAK, "--format", "html", "--output", str(out)]) == 0
-    assert "Prepared by Ann Lee" in out.read_text(encoding="utf-8")
+    assert "<title>Domain Hygiene Brief: shop.example</title>" in out.read_text(encoding="utf-8")
 
 
 def test_parse_reports_formats(capsys):
     assert cli.main(["parse-reports", REPORTS, "--month", "2026-11"]) == 0
-    assert "# DMARC summary: shop.example" in capsys.readouterr().out
+    assert "# DMARC Report Summary: shop.example" in capsys.readouterr().out
     assert cli.main(["parse-reports", REPORTS, "--format", "json"]) == 0
     assert json.loads(capsys.readouterr().out)["total"] == 284
     assert cli.main(["parse-reports", REPORTS, "--month", "2025-01"]) == 1
 
 
-def test_clients_are_never_mixed_in_one_summary(tmp_path, capsys):
+def test_domains_are_never_mixed_in_one_summary(tmp_path, capsys):
     shutil.copytree(REPORTS, tmp_path / "r")
-    other = (FIXTURES / "reports" / "reporter-one.xml").read_text().replace("shop.example", "rival.example")
+    other = (FIXTURES / "reports" / "reporter-one.xml").read_text().replace("shop.example", "other.example")
     (tmp_path / "r" / "other.xml").write_text(other)
     assert cli.main(["parse-reports", str(tmp_path / "r")]) == 2
     captured = capsys.readouterr()
     assert captured.out == "" and "--domain" in captured.err
     assert cli.main(["parse-reports", str(tmp_path / "r"), "--domain", "shop.example"]) == 0
-    assert "rival" not in capsys.readouterr().out
+    assert "other.example" not in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(

@@ -18,8 +18,7 @@ def no_network(monkeypatch):
 
     for name in ("connect", "connect_ex", "sendto"):
         monkeypatch.setattr(socket.socket, name, blocked)
-    for name in ("MAILSHIELD_NAMESERVERS", "MAILSHIELD_DNS_TIMEOUT",
-                 "MAILSHIELD_SENDER_NAME", "MAILSHIELD_SENDER_CONTACT"):
+    for name in ("MAILSHIELD_NAMESERVERS", "MAILSHIELD_DNS_TIMEOUT"):
         monkeypatch.delenv(name, raising=False)
 
 

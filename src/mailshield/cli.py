@@ -81,7 +81,7 @@ def _build_parser() -> argparse.ArgumentParser:
     reports.add_argument("--output", type=Path, help="write to this file instead of the screen")
     reports.set_defaults(run=_parse_reports)
 
-    brief = commands.add_parser("brief", parents=[dns_options], help="create a Prospect Brief")
+    brief = commands.add_parser("brief", parents=[dns_options], help="create a Domain Hygiene Brief")
     brief.add_argument("domain", nargs="?")
     brief.add_argument("--from-scan", type=Path, help="use saved `scan --format json` output")
     brief.add_argument("--format", choices=("md", "html"), default="md")
@@ -134,12 +134,12 @@ def _parse_reports(args: argparse.Namespace) -> int:
     if args.format == "json":
         text = json.dumps(summary.to_dict(), indent=2, ensure_ascii=False) + "\n"
     else:
-        if len(summary.domains) > 1:  # one client's data must not end up in another's summary
+        if len(summary.domains) > 1:  # keep each domain's data separate
             raise UsageError(
                 f"reports cover several domains ({', '.join(summary.domains)}); "
                 "choose one with --domain"
             )
-        text = _render(build_summary(summary, **_sender()), args.format)
+        text = _render(build_summary(summary), args.format)
     _write(text, args.output)
     return 0
 
@@ -153,7 +153,7 @@ def _brief(args: argparse.Namespace) -> int:
     else:
         result = scan_domain(domain, **_dns_settings(args))
     try:
-        document = build_brief(result, **_sender())
+        document = build_brief(result)
     except ValueError as error:
         _say(str(error))
         return 1
@@ -199,13 +199,6 @@ def _dns_settings(args: argparse.Namespace) -> dict:
     if not 0 < timeout <= 60:
         raise UsageError("the DNS timeout must be between 0 and 60 seconds")
     return {"nameservers": nameservers, "timeout": timeout}
-
-
-def _sender() -> dict[str, str]:
-    return {
-        "sender": os.environ.get("MAILSHIELD_SENDER_NAME", "").strip(),
-        "contact": os.environ.get("MAILSHIELD_SENDER_CONTACT", "").strip(),
-    }
 
 
 def _saved_result(path: Path, domain: str | None) -> ScanResult:

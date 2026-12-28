@@ -1,4 +1,4 @@
-"""Render the Prospect Brief and the Monthly Client Summary.
+"""Render the Domain Hygiene Brief and the DMARC Report Summary.
 
 Each document is built once as a list of simple blocks, then rendered as
 Markdown or HTML. All escaping happens in the two renderers, because domain
@@ -54,10 +54,10 @@ class Document:
     blocks: list[Block]
 
 
-# --- Prospect Brief ---------------------------------------------------------
+# --- Domain Hygiene Brief ---------------------------------------------------
 
 
-def build_brief(result: ScanResult, *, sender: str = "", contact: str = "") -> Document:
+def build_brief(result: ScanResult) -> Document:
     """Build the one-page brief. Refuses results that did not reach a conclusion."""
     if result.status not in STATUS_LABELS:
         reason = " ".join(result.notes[:1]) or "Some lookups did not complete."
@@ -104,8 +104,8 @@ def build_brief(result: ScanResult, *, sender: str = "", contact: str = "") -> D
         )
     )
     return Document(
-        f"Email security brief: {result.domain}",
-        _byline(_date(result.scanned_at), sender, contact),
+        f"Domain Hygiene Brief: {result.domain}",
+        f"Checked {_date(result.scanned_at)}",
         blocks,
     )
 
@@ -120,16 +120,16 @@ def _why_it_matters(result: ScanResult) -> str:
         )
     return (
         "SPF and DMARC tell receiving mail servers which messages really come from a "
-        "business. Without enforced DMARC, it is easier for someone else to send email that "
-        "appears to come from the domain, such as a fake invoice. Complete settings also "
+        "domain. Without enforced DMARC, it is easier for someone else to send email that "
+        "appears to come from it, such as a fake invoice. Complete settings also "
         "help legitimate email reach the inbox."
     )
 
 
-# --- Monthly Client Summary -------------------------------------------------
+# --- DMARC Report Summary ---------------------------------------------------
 
 
-def build_summary(summary: Summary, *, sender: str = "", contact: str = "") -> Document:
+def build_summary(summary: Summary) -> Document:
     policy = summary.policy.get("p", "").lower()
     blocks: list[Block] = []
 
@@ -201,8 +201,8 @@ def build_summary(summary: Summary, *, sender: str = "", contact: str = "") -> D
     )
     period = f"{summary.begin:%d %b %Y} to {summary.end:%d %b %Y}"
     return Document(
-        f"DMARC summary: {', '.join(summary.domains)}",
-        _byline(period, sender, contact),
+        f"DMARC Report Summary: {', '.join(summary.domains)}",
+        period,
         blocks,
     )
 
@@ -268,11 +268,6 @@ def _date(iso: str) -> str:
         return f"{datetime.fromisoformat(iso):%d %b %Y}"
     except ValueError:
         return iso
-
-
-def _byline(when: str, sender: str, contact: str) -> str:
-    prepared = f"Prepared by {sender}" if sender else ""
-    return " · ".join(part for part in (when, prepared, contact) if part)
 
 
 # --- Renderers --------------------------------------------------------------

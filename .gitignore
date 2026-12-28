@@ -8,6 +8,6 @@ dist/
 # Secrets
 .env
 
-# Client data and generated output
+# Real report data and generated output
 /output/
 /reports/

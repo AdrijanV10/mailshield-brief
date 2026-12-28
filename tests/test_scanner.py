@@ -169,7 +169,7 @@ def test_normalize_domain_rejects(raw):
 
 def test_load_txt(tmp_path):
     path = tmp_path / "list.txt"
-    path.write_text("# prospects\na.test\nA.test # again\n\nnot a domain\nb.test\n")
+    path.write_text("# domains\na.test\nA.test # again\n\nnot a domain\nb.test\n")
     domains, problems = load_domains(path)
     assert domains == ["a.test", "b.test"]
     assert len(problems) == 1 and "line 5" in problems[0]
